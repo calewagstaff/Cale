@@ -1,0 +1,935 @@
+# ─────────────────────────────────────────────────────────────
+#  BUCKEYE HOME · LIQUID GLASS · ECHO SHOW 8  (landscape 1280×800)
+#  The Liquid Glass look from the iPhone dashboard, laid out for the
+#  living-room Echo Show 8 (running the Home Assistant kiosk app as "Home Display 1").
+#  The look follows the sun:
+#    ☀  Day          bright sky colors, dark text
+#    🌅 Sunrise/set  warm peach and pink glow (sun low in the sky)
+#    🌙 Night        deep neon aurora, light text
+#  Things that are on light up: lights glow gold, fans glow blue and spin, music glows pink.
+#  Needs (HACS → Frontend): Mushroom, card-mod  (you have both)
+#
+#  Pages (kiosk mode hides the tab bar, so every page has its own buttons):
+#    Home  → clock, live camera, family + status pills, quick buttons, Now Playing | rooms | grocery + to-do
+#    Rooms → every light and fan with sliders, 4 across
+#    Media → this Echo's music, the other speakers, TVs
+#    More  → home status, updates, this Echo's screen and mic, On now, offline devices
+#
+#  Home room cards: TAP = lights on/off      HOLD = open Rooms with every slider
+#  Everywhere else: TAP = do it (toggle / open)  HOLD = details
+#
+#  Install: paste over the "show-8" dashboard (the one the Echo already opens):
+#  Settings → Dashboards → open it → ✏️ → ⋮ → Raw configuration editor → select all → paste → Save.
+# ─────────────────────────────────────────────────────────────
+
+title: Buckeye Home
+views:
+
+  # ═══════════════════════════════ HOME ═══════════════════════════════
+  - title: Home
+    path: echo
+    icon: mdi:home-variant
+    type: panel
+    background: &background "linear-gradient(160deg, #8fa6d8 0%, #2a2350 100%)"
+    cards:
+      - type: custom:mod-card
+        card_mod: &panel_style
+          style: |
+            {% set el = state_attr('sun.sun', 'elevation') | float(0) %}
+            {% set mood = 'night' if el < -4 else ('golden' if el < 8 else 'day') %}
+            ha-card {
+              box-sizing: border-box; width: 100%; min-height: 100vh; margin: 0;
+              padding: 16px 18px 18px;
+              border: none !important; border-radius: 0 !important; box-shadow: none !important;
+              backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+              font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, system-ui, sans-serif;
+              --ha-font-family-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, system-ui, sans-serif;
+              --primary-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, system-ui, sans-serif;
+              --mdc-typography-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, system-ui, sans-serif;
+              --paper-font-common-base_-_font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, system-ui, sans-serif;
+
+              /* Liquid Glass shape, sized to read from across the room */
+              --ha-card-border-width: 1px;
+              --ha-card-border-radius: 26px;
+              --vertical-stack-card-gap: 12px;
+              --grid-card-gap: 10px;
+              --mush-chip-border-radius: 999px;
+              --mush-chip-height: 40px;
+              --mush-chip-spacing: 8px;
+              --mush-chip-font-size: 13.5px;
+              --mush-chip-font-weight: 600;
+              --mush-chip-icon-size: 20px;
+              --mush-icon-border-radius: 50%;
+              --mush-icon-size: 40px;
+              --mush-spacing: 10px;
+              --mush-card-primary-font-size: 15px;
+              --mush-card-secondary-font-size: 13px;
+              --mush-card-primary-font-weight: 600;
+              --mush-title-font-size: 30px;
+              --mush-title-font-weight: 800;
+              --mush-title-line-height: 36px;
+              --mush-subtitle-font-size: 14px;
+              --mush-subtitle-font-weight: 500;
+              --mush-title-padding: 4px 6px 0;
+              --ha-heading-card-title-font-size: 19px;
+              --ha-heading-card-title-font-weight: 700;
+              --state-light-on-color: #FFB340;
+              --state-light-active-color: #FFB340;
+              --state-switch-on-color: #FFB340;
+              --state-switch-active-color: #FFB340;
+              --state-media_player-active-color: #FF4FD8;
+              --rgb-amber: 255, 179, 64;
+              --mush-rgb-state-light: 255, 179, 64;
+              --rgb-pink: 255, 79, 216;
+              --rgb-disabled: 142, 142, 147;
+              --mush-rgb-disabled: 142, 142, 147;
+              --switch-checked-button-color: #ffffff;
+              --switch-unchecked-button-color: #ffffff;
+              --primary-color: #0A84FF;
+
+            {% if mood == 'night' %}
+              /* 🌙 NIGHT: deep neon aurora, dark clear glass, light text */
+              background:
+                radial-gradient(560px circle at 4% 6%, rgba(0,212,255,0.45) 0%, transparent 70%),
+                radial-gradient(520px circle at 96% 10%, rgba(255,55,200,0.38) 0%, transparent 70%),
+                radial-gradient(600px circle at 38% 100%, rgba(124,77,255,0.48) 0%, transparent 70%),
+                radial-gradient(480px circle at 90% 94%, rgba(255,140,0,0.24) 0%, transparent 70%),
+                radial-gradient(460px circle at 62% 40%, rgba(0,255,170,0.14) 0%, transparent 70%),
+                linear-gradient(160deg, #0a0f2c 0%, #140a33 50%, #05060f 100%) !important;
+              --primary-text-color: #f5f7ff;
+              --secondary-text-color: rgba(235,240,255,0.68);
+              --disabled-text-color: rgba(235,240,255,0.38);
+              --rgb-primary-text-color: 245, 247, 255;
+              --divider-color: rgba(255,255,255,0.10);
+              --state-icon-color: rgba(235,240,255,0.55);
+              --card-background-color: rgba(28,28,44,0.94);
+              --ha-card-background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 48%, rgba(255,255,255,0.10) 100%);
+              --ha-card-backdrop-filter: blur(10px) saturate(180%) brightness(0.92);
+              --ha-card-border-color: rgba(255,255,255,0.24);
+              --ha-card-box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,0.42), inset -1px -1px 0 rgba(255,255,255,0.10), inset 0 0 22px rgba(255,255,255,0.07), 0 12px 32px rgba(0,0,0,0.38);
+              --mush-chip-background: rgba(255,255,255,0.12);
+              --mush-chip-box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35), inset -1px -1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.28);
+              --state-fan-on-color: #64D2FF;
+              --state-fan-active-color: #64D2FF;
+              --rgb-blue: 10, 132, 255;
+              --rgb-cyan: 100, 210, 255;
+              --mush-rgb-state-fan: 100, 210, 255;
+              --rgb-green: 48, 209, 88;
+              --rgb-red: 255, 69, 58;
+              --rgb-purple: 191, 90, 242;
+              --switch-checked-color: #30D158;
+              --switch-checked-track-color: #30D158;
+              --switch-unchecked-track-color: rgba(120,120,128,0.55);
+            {% else %}
+              {% if mood == 'golden' %}
+              /* 🌅 SUNRISE / SUNSET: warm peach, pink and gold */
+              background:
+                radial-gradient(560px circle at 4% 6%, rgba(255,150,70,0.58) 0%, transparent 70%),
+                radial-gradient(520px circle at 96% 10%, rgba(255,90,150,0.48) 0%, transparent 70%),
+                radial-gradient(600px circle at 38% 100%, rgba(255,205,90,0.48) 0%, transparent 70%),
+                radial-gradient(480px circle at 90% 94%, rgba(150,110,255,0.40) 0%, transparent 70%),
+                radial-gradient(460px circle at 62% 40%, rgba(255,150,70,0.22) 0%, transparent 70%),
+                linear-gradient(160deg, #ffd9b8 0%, #ffc4d8 50%, #cdbdff 100%) !important;
+              --ha-card-box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,0.95), inset -1px -1px 0 rgba(255,255,255,0.35), inset 0 0 22px rgba(255,255,255,0.30), 0 12px 32px rgba(150,60,40,0.16);
+              {% else %}
+              /* ☀ DAY: bright sky, lilac and mint */
+              background:
+                radial-gradient(560px circle at 4% 6%, rgba(80,170,255,0.52) 0%, transparent 70%),
+                radial-gradient(520px circle at 96% 10%, rgba(190,140,255,0.46) 0%, transparent 70%),
+                radial-gradient(600px circle at 38% 100%, rgba(80,225,200,0.40) 0%, transparent 70%),
+                radial-gradient(480px circle at 90% 94%, rgba(255,170,120,0.44) 0%, transparent 70%),
+                radial-gradient(460px circle at 62% 40%, rgba(255,140,200,0.20) 0%, transparent 70%),
+                linear-gradient(160deg, #d6ecff 0%, #efe8ff 50%, #ffeadf 100%) !important;
+              --ha-card-box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,0.95), inset -1px -1px 0 rgba(255,255,255,0.35), inset 0 0 22px rgba(255,255,255,0.30), 0 12px 32px rgba(40,50,110,0.16);
+              {% endif %}
+              --primary-text-color: #0b1530;
+              --secondary-text-color: rgba(11,21,48,0.64);
+              --disabled-text-color: rgba(11,21,48,0.38);
+              --rgb-primary-text-color: 11, 21, 48;
+              --divider-color: rgba(11,21,48,0.08);
+              --state-icon-color: rgba(11,21,48,0.42);
+              --card-background-color: rgba(255,255,255,0.96);
+              --ha-card-background: linear-gradient(135deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.16) 48%, rgba(255,255,255,0.32) 100%);
+              --ha-card-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
+              --ha-card-border-color: rgba(255,255,255,0.70);
+              --mush-chip-background: rgba(255,255,255,0.42);
+              --mush-chip-box-shadow: inset 1px 1px 0 rgba(255,255,255,0.95), inset -1px -1px 0 rgba(255,255,255,0.3), 0 6px 16px rgba(40,50,110,0.12);
+              --state-fan-on-color: #32ADE6;
+              --state-fan-active-color: #32ADE6;
+              --rgb-blue: 0, 122, 255;
+              --rgb-cyan: 50, 173, 230;
+              --mush-rgb-state-fan: 50, 173, 230;
+              --rgb-green: 52, 199, 89;
+              --rgb-red: 255, 59, 48;
+              --rgb-purple: 175, 82, 222;
+              --switch-checked-color: #34C759;
+              --switch-checked-track-color: #34C759;
+              --switch-unchecked-track-color: rgba(120,120,128,0.32);
+            {% endif %}
+            }
+        card:
+          type: grid
+          columns: 3
+          square: false
+          cards:
+
+            # ───────────── Column 1: clock, live camera, pills, buttons, Now Playing ─────────────
+            - type: vertical-stack
+              cards:
+
+                # Big clock and date (no glass, so it reads like the top of the screen)
+                - type: custom:mushroom-template-card
+                  primary: "{{ now().strftime('%-I:%M %p') }}"
+                  secondary: "{{ now().strftime('%A, %B %-d') }}"
+                  icon: ""
+                  tap_action: {action: none}
+                  hold_action: {action: none}
+                  card_mod:
+                    style: |
+                      ha-card {
+                        background: none !important; border: none !important; box-shadow: none !important;
+                        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+                        padding: 0 6px !important;
+                        --card-primary-font-size: 42px; --card-primary-line-height: 48px; --card-primary-font-weight: 800;
+                        --card-secondary-font-size: 16px; --card-secondary-line-height: 22px; --card-secondary-font-weight: 600;
+                        letter-spacing: -0.01em;
+                      }
+
+                # Live camera: tap the picture for full screen, icons switch the outdoor lights
+                - &camera_card
+                  type: picture-glance
+                  title: Front door
+                  camera_image: camera.front_door_192_168_4_53
+                  camera_view: live
+                  aspect_ratio: "16:9"
+                  entities:
+                    - entity: switch.front_door_front_door_sconces
+                      icon: mdi:outdoor-lamp
+                    - entity: switch.back_entry_back_entry_spot_lights
+                      icon: mdi:light-flood-down
+                  card_mod:
+                    style: |
+                      ha-card { position: relative; overflow: hidden; border-radius: 28px !important; border: none !important; box-shadow: 0 14px 40px rgba(0,0,0,0.30) !important; }
+                      ha-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+                        box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,0.75), inset -1px -1px 0 rgba(255,255,255,0.25), inset 0 0 0 1px rgba(255,255,255,0.18); }
+                      .box { background: linear-gradient(0deg, rgba(5,6,15,0.70), rgba(5,6,15,0)) !important; padding: 12px 18px !important; }
+                      .box .title { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; }
+                      .box .title::before { content: "● LIVE   "; color: #FF453A; text-shadow: 0 0 8px #FF453A; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
+                      hui-image { display: block; }
+
+                # Family + status pills (tap for details)
+                - type: custom:mushroom-chips-card
+                  alignment: start
+                  card_mod: &bare
+                    style: |
+                      ha-card { background: none !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+                  chips:
+                    - &person_chip
+                      type: template
+                      entity: person.calewagstaff
+                      icon: "{{ 'mdi:home-account' if is_state(entity, 'home') else 'mdi:account-arrow-right-outline' }}"
+                      icon_color: "{{ 'green' if is_state(entity, 'home') else 'disabled' }}"
+                      content: "Cale · {{ 'Home' if is_state(entity, 'home') else ('Away' if is_state(entity, 'not_home') else states(entity) | trim) }}"
+                      tap_action: {action: more-info}
+                    - {<<: *person_chip, entity: person.gracie, content: "Gracie · {{ 'Home' if is_state(entity, 'home') else ('Away' if is_state(entity, 'not_home') else states(entity) | trim) }}"}
+                    - {<<: *person_chip, entity: person.annie, content: "Annie · {{ 'Home' if is_state(entity, 'home') else ('Away' if is_state(entity, 'not_home') else states(entity) | trim) }}"}
+                    - type: template
+                      entity: binary_sensor.eero_wan_status
+                      icon: "{{ 'mdi:wifi' if is_state(entity, 'on') else 'mdi:wifi-off' }}"
+                      icon_color: "{{ 'blue' if is_state(entity, 'on') else 'red' }}"
+                      content: "{{ 'Online' if is_state(entity, 'on') else 'Offline' }}"
+                      tap_action: {action: more-info}
+                    - type: template
+                      entity: sun.sun
+                      icon: "{{ 'mdi:weather-sunset-down' if is_state(entity, 'above_horizon') else 'mdi:weather-sunset-up' }}"
+                      icon_color: "{{ 'orange' if is_state(entity, 'above_horizon') else 'purple' }}"
+                      content: >-
+                        {% set up = is_state(entity, 'above_horizon') %}
+                        {{ ('Sunset ' if up else 'Sunrise ') ~ (as_timestamp(state_attr(entity, 'next_setting' if up else 'next_rising')) | timestamp_custom('%-I:%M %p')) }}
+                      tap_action: {action: more-info}
+                    # Shows only while a timer is running on this Echo
+                    - type: conditional
+                      conditions:
+                        - {entity: sensor.home_display_1_vs_next_timer, state_not: unknown}
+                        - {entity: sensor.home_display_1_vs_next_timer, state_not: unavailable}
+                      chip:
+                        type: template
+                        entity: sensor.home_display_1_vs_next_timer
+                        icon: mdi:timer-sand
+                        icon_color: purple
+                        content: >-
+                          {% set m = ((as_timestamp(states(entity), 0) - now().timestamp()) / 60) | round(0, 'ceil') | int %}
+                          {{ 'Timer · ' ~ (m ~ ' min left' if m > 0 else 'done') }}
+                        tap_action: {action: more-info}
+                    # Shows only when an alarm is set on this Echo
+                    - type: conditional
+                      conditions:
+                        - {entity: sensor.home_display_1_next_alarm, state_not: unknown}
+                        - {entity: sensor.home_display_1_next_alarm, state_not: unavailable}
+                      chip:
+                        type: template
+                        entity: sensor.home_display_1_next_alarm
+                        icon: mdi:alarm
+                        icon_color: amber
+                        content: "Alarm · {{ as_timestamp(states(entity), 0) | timestamp_custom('%a %-I:%M %p') }}"
+                        tap_action: {action: more-info}
+                    - type: conditional
+                      conditions:
+                        - {entity: update.home_assistant_core_update, state: "on"}
+                      chip:
+                        type: template
+                        icon: mdi:arrow-up-circle
+                        icon_color: red
+                        content: Update ready
+                        tap_action: {action: navigate, navigation_path: ./more}
+
+                # Quick buttons
+                - type: grid
+                  columns: 5
+                  square: false
+                  cards:
+                    - &action
+                      type: custom:mushroom-template-card
+                      primary: All off
+                      icon: mdi:power
+                      icon_color: red
+                      layout: vertical
+                      tap_action:
+                        action: perform-action
+                        perform_action: homeassistant.turn_off
+                        target:
+                          entity_id: &all_lights
+                            - light.kitchen_kitchen_main_lights_1
+                            - light.kitchen_kitchen_main_lights_2
+                            - switch.kitchen_kitchen_sink_light_2
+                            - light.dining_room_dining_room_main_lights
+                            - light.unnamed_ks240_lights_living_room
+                            - light.unnamed_ks240_dimmer_switch
+                            - light.unnamed_ks240_dimmer_switch_2
+                            - light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room
+                            - switch.game_room_game_room_main_lights
+                            - switch.stairs_stairs_main_lights
+                            - switch.upstairs_hallway_upstairs_hallway_main_lights
+                            - switch.front_door_front_door_sconces
+                            - switch.back_entry_back_entry_spot_lights
+                            - switch.basement_stairs_basement_stairs_main_lights
+                            - switch.downstairs_bathroom_downstairs_bathroom_vanity_lights
+                            - switch.bathroom_bathroom_upstairs_bathroom_vanity_lights
+                            - light.upstairs_bathroom_upstairs_bathroom_main_lights_2
+                            - light.attic_attic_main_lights
+                            - light.attic_bedroom_attic_bedroom_closet_light
+                        confirmation:
+                          text: Turn off every light in the house?
+                      hold_action: {action: none}
+                      card_mod: &action_style
+                        style: |
+                          ha-card { padding: 12px 2px !important; --mush-card-primary-font-size: 12.5px; --mush-icon-size: 42px; --mush-icon-border-radius: 50%; }
+                          ha-state-icon { filter: drop-shadow(0 0 6px currentColor); }
+                    - {<<: *action, primary: Rooms, icon: mdi:view-dashboard-outline, icon_color: blue, tap_action: {action: navigate, navigation_path: ./rooms}}
+                    - {<<: *action, primary: Media, icon: mdi:play-circle-outline, icon_color: pink, tap_action: {action: navigate, navigation_path: ./media}}
+                    - {<<: *action, primary: More, icon: mdi:dots-horizontal-circle-outline, icon_color: cyan, tap_action: {action: navigate, navigation_path: ./more}}
+                    # Talk: the Echo starts listening (same as saying the wake word). Hold to type instead.
+                    - &talk
+                      <<: *action
+                      primary: Talk
+                      icon: mdi:microphone-outline
+                      icon_color: purple
+                      tap_action:
+                        action: perform-action
+                        perform_action: assist_satellite.start_conversation
+                        target: {entity_id: assist_satellite.home_display_1_assist_satellite}
+                        data: {start_message: "Yes?", preannounce: false}
+                      hold_action: {action: assist, pipeline_id: preferred, start_listening: false}
+
+                # Now Playing: tap for every player
+                - type: custom:mushroom-template-card
+                  primary: Now Playing
+                  icon: mdi:music-circle
+                  secondary: >-
+                    {% set players = {
+                      'media_player.home_display_1': 'Echo',
+                      'media_player.living_room_living_room_2': 'Living Room',
+                      'media_player.wills_room_wills_roku': 'Will’s Room',
+                      'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom': 'Cale & Jackie’s Room'
+                    } %}
+                    {% set ns = namespace(on=[]) %}
+                    {% for e, n in players.items() if is_state(e, 'playing') %}
+                      {% set t = state_attr(e, 'media_title') %}
+                      {% set ns.on = ns.on + [n ~ (': ' ~ t if t else '')] %}
+                    {% endfor %}
+                    {{ ns.on | join(' · ') if ns.on else 'Nothing playing · tap to pick a speaker' }}
+                  icon_color: >-
+                    {{ 'pink' if ['media_player.home_display_1', 'media_player.living_room_living_room_2', 'media_player.wills_room_wills_roku', 'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom'] | select('is_state', 'playing') | list else 'disabled' }}
+                  badge_icon: >-
+                    {{ 'mdi:play' if ['media_player.home_display_1', 'media_player.living_room_living_room_2', 'media_player.wills_room_wills_roku', 'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom'] | select('is_state', 'playing') | list else '' }}
+                  badge_color: pink
+                  multiline_secondary: true
+                  tap_action: {action: navigate, navigation_path: ./media}
+                  hold_action: {action: navigate, navigation_path: ./media}
+                  card_mod:
+                    style: |
+                      ha-card { --mush-icon-size: 44px; transition: all .35s ease; }
+                      {% if ['media_player.home_display_1', 'media_player.living_room_living_room_2', 'media_player.wills_room_wills_roku', 'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom'] | select('is_state', 'playing') | list %}
+                      ha-card { background: linear-gradient(145deg, rgba(255,79,216,0.36), rgba(124,77,255,0.16)) !important; border-color: rgba(255,140,230,0.65) !important; box-shadow: 0 0 28px rgba(255,79,216,0.35), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
+                      ha-state-icon { animation: pulse 1.6s ease-in-out infinite; }
+                      {% endif %}
+                      @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+            # ───────────── Column 2: rooms ─────────────
+            # tap = lights on/off · hold = Rooms page with every slider
+            - type: vertical-stack
+              cards:
+                - type: heading
+                  heading: Rooms
+                  heading_style: title
+                  icon: mdi:floor-plan
+                - type: grid
+                  columns: 2
+                  square: false
+                  cards:
+
+                    # Kitchen: three lights (one card shows, depending on whether any are on)
+                    - type: conditional
+                      conditions:
+                        - condition: or
+                          conditions:
+                          - {condition: state, entity: light.kitchen_kitchen_main_lights_1, state: "on"}
+                          - {condition: state, entity: light.kitchen_kitchen_main_lights_2, state: "on"}
+                          - {condition: state, entity: switch.kitchen_kitchen_sink_light_2, state: "on"}
+                      card:
+                        type: custom:mushroom-template-card
+                        primary: Kitchen
+                        icon: mdi:countertop-outline
+                        secondary: >-
+                          {% set n = expand(['light.kitchen_kitchen_main_lights_1', 'light.kitchen_kitchen_main_lights_2', 'switch.kitchen_kitchen_sink_light_2']) | selectattr('state','eq','on') | list | count %}
+                          {{ n }} of 3 on
+                        icon_color: amber
+                        tap_action:
+                          action: perform-action
+                          perform_action: homeassistant.turn_off
+                          target:
+                            entity_id: &kitchen_lights [light.kitchen_kitchen_main_lights_1, light.kitchen_kitchen_main_lights_2, switch.kitchen_kitchen_sink_light_2]
+                        hold_action: &to_rooms {action: navigate, navigation_path: ./rooms}
+                        card_mod: &glow_on
+                          style: |
+                            ha-card { background: linear-gradient(145deg, rgba(255,179,64,0.40), rgba(255,100,60,0.12)) !important; border-color: rgba(255,210,130,0.7) !important; box-shadow: 0 0 24px rgba(255,170,60,0.32), inset 0 1px 0 rgba(255,255,255,0.32) !important; }
+                            ha-state-icon { filter: drop-shadow(0 0 6px rgba(255,190,90,0.9)); }
+                    - type: conditional
+                      conditions:
+                      - {condition: state, entity: light.kitchen_kitchen_main_lights_1, state_not: "on"}
+                      - {condition: state, entity: light.kitchen_kitchen_main_lights_2, state_not: "on"}
+                      - {condition: state, entity: switch.kitchen_kitchen_sink_light_2, state_not: "on"}
+                      card:
+                        type: custom:mushroom-template-card
+                        primary: Kitchen
+                        icon: mdi:countertop-outline
+                        secondary: "Off"
+                        icon_color: disabled
+                        tap_action:
+                          action: perform-action
+                          perform_action: homeassistant.turn_on
+                          target:
+                            entity_id: *kitchen_lights
+                        hold_action: *to_rooms
+
+                    # One-light rooms: glow gold when on
+                    - &room
+                      type: custom:mushroom-template-card
+                      entity: light.dining_room_dining_room_main_lights
+                      primary: Dining Room
+                      icon: mdi:table-chair
+                      secondary: >-
+                        {% set b = state_attr(entity, 'brightness') %}
+                        {{ 'Off' if not is_state(entity, 'on') else ('On' if b is none else ((b / 2.55) | round | int) ~ '%') }}
+                      icon_color: "{{ 'amber' if is_state(entity, 'on') else 'disabled' }}"
+                      tap_action: {action: toggle}
+                      hold_action: *to_rooms
+                      card_mod:
+                        style: |
+                          ha-card { transition: background .35s ease, box-shadow .35s ease, border-color .35s ease; }
+                          {% if is_state(config.entity, 'on') %}
+                          ha-card { background: linear-gradient(145deg, rgba(255,179,64,0.40), rgba(255,100,60,0.12)) !important; border-color: rgba(255,210,130,0.7) !important; box-shadow: 0 0 24px rgba(255,170,60,0.32), inset 0 1px 0 rgba(255,255,255,0.32) !important; }
+                          ha-state-icon { filter: drop-shadow(0 0 6px rgba(255,190,90,0.9)); }
+                          {% endif %}
+
+                    # Rooms with a fan (and a TV): gold when the light is on, blue with a spinning fan
+                    # when only the fan is on, pink when only the TV is on
+                    - &fan_room
+                      <<: *room
+                      entity: light.unnamed_ks240_lights_living_room
+                      primary: Living Room
+                      icon: >-
+                        {% set fan = {'light.unnamed_ks240_lights_living_room': 'fan.unnamed_ks240_ceiling_fan_living_room', 'light.unnamed_ks240_dimmer_switch': 'fan.unnamed_ks240_ceiling_fan', 'light.unnamed_ks240_dimmer_switch_2': 'fan.unnamed_ks240_ceiling_fan_2', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'fan.unnamed_ks240_ceiling_fan_jackie_and_cale_room'}[entity] %}
+                        {% set icon = {'light.unnamed_ks240_lights_living_room': 'mdi:sofa-outline', 'light.unnamed_ks240_dimmer_switch': 'mdi:bed-outline', 'light.unnamed_ks240_dimmer_switch_2': 'mdi:bed-outline', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'mdi:bed-king-outline'}[entity] %}
+                        {{ 'mdi:ceiling-fan' if is_state(fan, 'on') and not is_state(entity, 'on') else icon }}
+                      secondary: >-
+                        {% set fan = {'light.unnamed_ks240_lights_living_room': 'fan.unnamed_ks240_ceiling_fan_living_room', 'light.unnamed_ks240_dimmer_switch': 'fan.unnamed_ks240_ceiling_fan', 'light.unnamed_ks240_dimmer_switch_2': 'fan.unnamed_ks240_ceiling_fan_2', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'fan.unnamed_ks240_ceiling_fan_jackie_and_cale_room'}[entity] %}
+                        {% set tv = {'light.unnamed_ks240_lights_living_room': 'media_player.living_room_living_room', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom_2'}.get(entity, '') %}
+                        {% set b = state_attr(entity, 'brightness') %}
+                        {% set p = [
+                          (('Light ' ~ ((b / 2.55) | round | int) ~ '%') if b is not none else 'Light on') if is_state(entity, 'on') else '',
+                          ('Fan ' ~ (state_attr(fan, 'percentage') | int(0)) ~ '%') if is_state(fan, 'on') else '',
+                          ('TV ' ~ states(tv)) if tv and states(tv) in ['on', 'playing', 'paused'] else ''
+                        ] | select | list %}
+                        {{ p | join(' · ') if p else 'Off' }}
+                      icon_color: >-
+                        {% set fan = {'light.unnamed_ks240_lights_living_room': 'fan.unnamed_ks240_ceiling_fan_living_room', 'light.unnamed_ks240_dimmer_switch': 'fan.unnamed_ks240_ceiling_fan', 'light.unnamed_ks240_dimmer_switch_2': 'fan.unnamed_ks240_ceiling_fan_2', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'fan.unnamed_ks240_ceiling_fan_jackie_and_cale_room'}[entity] %}
+                        {% set tv = {'light.unnamed_ks240_lights_living_room': 'media_player.living_room_living_room', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom_2'}.get(entity, '') %}
+                        {{ 'amber' if is_state(entity, 'on') else ('cyan' if is_state(fan, 'on') else ('pink' if tv and states(tv) in ['on', 'playing', 'paused'] else 'disabled')) }}
+                      card_mod:
+                        style: |
+                          {% set fan = {'light.unnamed_ks240_lights_living_room': 'fan.unnamed_ks240_ceiling_fan_living_room', 'light.unnamed_ks240_dimmer_switch': 'fan.unnamed_ks240_ceiling_fan', 'light.unnamed_ks240_dimmer_switch_2': 'fan.unnamed_ks240_ceiling_fan_2', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'fan.unnamed_ks240_ceiling_fan_jackie_and_cale_room'}[config.entity] %}
+                          {% set tv = {'light.unnamed_ks240_lights_living_room': 'media_player.living_room_living_room', 'light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room': 'media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom_2'}.get(config.entity, '') %}
+                          ha-card { transition: background .35s ease, box-shadow .35s ease, border-color .35s ease; }
+                          {% if is_state(config.entity, 'on') %}
+                          ha-card { background: linear-gradient(145deg, rgba(255,179,64,0.40), rgba(255,100,60,0.12)) !important; border-color: rgba(255,210,130,0.7) !important; box-shadow: 0 0 24px rgba(255,170,60,0.32), inset 0 1px 0 rgba(255,255,255,0.32) !important; }
+                          ha-state-icon { filter: drop-shadow(0 0 6px rgba(255,190,90,0.9)); }
+                          {% elif is_state(fan, 'on') %}
+                          ha-card { background: linear-gradient(145deg, rgba(50,210,255,0.36), rgba(10,132,255,0.12)) !important; border-color: rgba(130,230,255,0.7) !important; box-shadow: 0 0 24px rgba(50,210,255,0.32), inset 0 1px 0 rgba(255,255,255,0.32) !important; }
+                          ha-state-icon { animation: spin {{ (2.2 - (state_attr(fan, 'percentage') | int(50)) * 0.016) | round(2) }}s linear infinite; }
+                          {% elif tv and states(tv) in ['on', 'playing', 'paused'] %}
+                          ha-card { background: linear-gradient(145deg, rgba(255,79,216,0.32), rgba(124,77,255,0.14)) !important; border-color: rgba(255,140,230,0.6) !important; box-shadow: 0 0 24px rgba(255,79,216,0.30), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
+                          {% endif %}
+                          @keyframes spin { to { transform: rotate(360deg); } }
+                    - {<<: *fan_room, entity: light.unnamed_ks240_dimmer_switch, primary: Will’s Room}
+                    - {<<: *fan_room, entity: light.unnamed_ks240_dimmer_switch_2, primary: Annie’s Room}
+                    - {<<: *fan_room, entity: light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room, primary: Cale & Jackie’s}
+
+                    - {<<: *room, entity: switch.game_room_game_room_main_lights, primary: Game Room, icon: mdi:controller}
+                    - {<<: *room, entity: light.upstairs_bathroom_upstairs_bathroom_main_lights_2, primary: Upstairs Bath, icon: mdi:shower-head}
+                    - {<<: *room, entity: switch.downstairs_bathroom_downstairs_bathroom_vanity_lights, primary: Downstairs Bath, icon: mdi:shower}
+                    - {<<: *room, entity: switch.stairs_stairs_main_lights, primary: Stairs, icon: mdi:stairs}
+                    - {<<: *room, entity: switch.upstairs_hallway_upstairs_hallway_main_lights, primary: Upstairs Hall, icon: mdi:wall-sconce}
+                    - {<<: *room, entity: switch.basement_stairs_basement_stairs_main_lights, primary: Basement Stairs, icon: mdi:stairs-down}
+                    - {<<: *room, entity: switch.front_door_front_door_sconces, primary: Front Door, icon: mdi:outdoor-lamp}
+                    - {<<: *room, entity: switch.back_entry_back_entry_spot_lights, primary: Back Entry, icon: mdi:light-flood-down}
+
+                    # Attic Bedroom: two lights
+                    - type: conditional
+                      conditions:
+                        - condition: or
+                          conditions:
+                          - {condition: state, entity: light.attic_attic_main_lights, state: "on"}
+                          - {condition: state, entity: light.attic_bedroom_attic_bedroom_closet_light, state: "on"}
+                      card:
+                        type: custom:mushroom-template-card
+                        primary: Attic Bedroom
+                        icon: mdi:home-roof
+                        secondary: >-
+                          {% set n = expand(['light.attic_attic_main_lights', 'light.attic_bedroom_attic_bedroom_closet_light']) | selectattr('state','eq','on') | list | count %}
+                          {{ n }} of 2 on
+                        icon_color: amber
+                        tap_action:
+                          action: perform-action
+                          perform_action: homeassistant.turn_off
+                          target:
+                            entity_id: &attic_lights [light.attic_attic_main_lights, light.attic_bedroom_attic_bedroom_closet_light]
+                        hold_action: *to_rooms
+                        card_mod: *glow_on
+                    - type: conditional
+                      conditions:
+                      - {condition: state, entity: light.attic_attic_main_lights, state_not: "on"}
+                      - {condition: state, entity: light.attic_bedroom_attic_bedroom_closet_light, state_not: "on"}
+                      card:
+                        type: custom:mushroom-template-card
+                        primary: Attic Bedroom
+                        icon: mdi:home-roof
+                        secondary: "Off"
+                        icon_color: disabled
+                        tap_action:
+                          action: perform-action
+                          perform_action: homeassistant.turn_on
+                          target:
+                            entity_id: *attic_lights
+                        hold_action: *to_rooms
+
+            # ───────────── Column 3: grocery + to-do ─────────────
+            - type: vertical-stack
+              cards:
+                - type: heading
+                  heading: Grocery list
+                  heading_style: title
+                  icon: mdi:cart-outline
+                - type: todo-list
+                  entity: todo.shopping_list
+                  card_mod: &todo_style
+                    style: |
+                      ha-card {
+                        max-height: 320px; overflow-y: auto;
+                        --mdc-theme-text-primary-on-background: var(--primary-text-color);
+                        --mdc-theme-text-secondary-on-background: var(--secondary-text-color);
+                        --mdc-theme-text-disabled-on-light: var(--disabled-text-color);
+                        --mdc-text-field-fill-color: rgba(var(--rgb-primary-text-color), 0.06);
+                        --mdc-text-field-ink-color: var(--primary-text-color);
+                        --mdc-text-field-label-ink-color: var(--secondary-text-color);
+                        --mdc-text-field-idle-line-color: rgba(var(--rgb-primary-text-color), 0.25);
+                        --mdc-text-field-hover-line-color: rgba(var(--rgb-primary-text-color), 0.45);
+                        --input-fill-color: rgba(var(--rgb-primary-text-color), 0.06);
+                        --input-ink-color: var(--primary-text-color);
+                        --input-label-ink-color: var(--secondary-text-color);
+                        --ha-color-text-primary: var(--primary-text-color);
+                        --ha-color-text-secondary: var(--secondary-text-color);
+                        --ha-color-text-disabled: var(--disabled-text-color);
+                        --mdc-checkbox-unchecked-color: var(--secondary-text-color);
+                        --mdc-checkbox-checked-color: #30D158;
+                        --primary-color: #30D158;
+                        color: var(--primary-text-color);
+                        font-size: 16px;
+                      }
+                - type: heading
+                  heading: To-do list
+                  heading_style: title
+                  icon: mdi:checkbox-marked-circle-outline
+                - type: todo-list
+                  entity: todo.to_do_list
+                  card_mod: *todo_style
+
+  # ═══════════════════════════════ ROOMS ═══════════════════════════════
+  # Every light and fan, 4 across. Tap a tile to toggle, slide to dim, hold for details.
+  - title: Rooms
+    path: rooms
+    icon: mdi:view-dashboard-outline
+    type: panel
+    background: *background
+    cards:
+      - type: custom:mod-card
+        card_mod: *panel_style
+        card:
+          type: vertical-stack
+          cards:
+            - type: horizontal-stack
+              cards:
+                - type: custom:mushroom-title-card
+                  title: Rooms
+                  subtitle: Tap to switch · slide to dim · hold for more
+                # Page buttons (same on every page; kiosk mode hides the tab bar)
+                - &nav
+                  type: custom:mushroom-chips-card
+                  alignment: end
+                  card_mod:
+                    style: |
+                      ha-card { background: none !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding-top: 8px; }
+                  chips:
+                    - {type: template, icon: mdi:home-variant, icon_color: blue, content: Home, tap_action: {action: navigate, navigation_path: ./echo}}
+                    - {type: template, icon: mdi:view-dashboard-outline, icon_color: amber, content: Rooms, tap_action: {action: navigate, navigation_path: ./rooms}}
+                    - {type: template, icon: mdi:play-circle-outline, icon_color: pink, content: Media, tap_action: {action: navigate, navigation_path: ./media}}
+                    - {type: template, icon: mdi:dots-horizontal-circle-outline, icon_color: cyan, content: More, tap_action: {action: navigate, navigation_path: ./more}}
+                    - {type: template, icon: mdi:clock-outline, icon_color: disabled, content: "{{ now().strftime('%-I:%M %p') }}", tap_action: {action: none}}
+
+            - type: heading
+              heading: Kitchen & Dining
+              heading_style: title
+              icon: mdi:countertop-outline
+            - type: grid
+              columns: 4
+              square: false
+              cards:
+                - &light
+                  type: tile
+                  entity: light.kitchen_kitchen_main_lights_1
+                  name: Kitchen main
+                  icon: mdi:ceiling-light
+                  tap_action: &toggle {action: toggle}
+                  icon_tap_action: *toggle
+                  hold_action: &info {action: more-info}
+                  features: [{type: light-brightness}]
+                  features_position: bottom
+                  card_mod: &tile_glow
+                    style: |
+                      ha-card { transition: background .35s ease, box-shadow .35s ease, border-color .35s ease; }
+                      {% if is_state(config.entity, 'on') and config.entity.startswith('fan.') %}
+                      ha-card { background: linear-gradient(145deg, rgba(50,210,255,0.34), rgba(10,132,255,0.10)) !important; border-color: rgba(130,230,255,0.65) !important; box-shadow: 0 0 22px rgba(50,210,255,0.32), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
+                      ha-state-icon { animation: spin {{ (2.2 - (state_attr(config.entity, 'percentage') | int(50)) * 0.016) | round(2) }}s linear infinite; }
+                      {% elif is_state(config.entity, 'on') %}
+                      ha-card { background: linear-gradient(145deg, rgba(255,179,64,0.36), rgba(255,100,60,0.10)) !important; border-color: rgba(255,210,130,0.65) !important; box-shadow: 0 0 22px rgba(255,170,60,0.30), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
+                      {% endif %}
+                      @keyframes spin { to { transform: rotate(360deg); } }
+                - {<<: *light, entity: light.kitchen_kitchen_main_lights_2, name: Kitchen lights 2, icon: mdi:lightbulb-group}
+                - &switch
+                  type: tile
+                  entity: switch.kitchen_kitchen_sink_light_2
+                  name: Sink light
+                  icon: mdi:faucet
+                  tap_action: *toggle
+                  icon_tap_action: *toggle
+                  hold_action: *info
+                  card_mod: *tile_glow
+                - {<<: *light, entity: light.dining_room_dining_room_main_lights, name: Dining room, icon: mdi:chandelier}
+
+            - type: heading
+              heading: Living Room
+              heading_style: title
+              icon: mdi:sofa-outline
+            - type: grid
+              columns: 4
+              square: false
+              cards:
+                - {<<: *light, entity: light.unnamed_ks240_lights_living_room, name: Ceiling light}
+                - &fan
+                  type: tile
+                  entity: fan.unnamed_ks240_ceiling_fan_living_room
+                  name: Ceiling fan
+                  icon: mdi:ceiling-fan
+                  tap_action: *toggle
+                  icon_tap_action: *toggle
+                  hold_action: *info
+                  features: [{type: fan-speed}]
+                  features_position: bottom
+                  card_mod: *tile_glow
+                - &tv
+                  type: custom:mushroom-media-player-card
+                  entity: media_player.living_room_living_room
+                  name: Living room TV
+                  icon: mdi:television
+                  use_media_info: true
+                  show_volume_level: false
+                  media_controls: [on_off, play_pause_stop]
+                  volume_controls: [volume_mute, volume_buttons]
+                  collapsible_controls: true
+                  tap_action: *info
+                  card_mod: &media_glow
+                    style: |
+                      ha-card { transition: background .35s ease, box-shadow .35s ease, border-color .35s ease; }
+                      {% if states(config.entity) in ['playing', 'on', 'paused'] %}
+                      ha-card { background: linear-gradient(145deg, rgba(255,79,216,0.32), rgba(124,77,255,0.14)) !important; border-color: rgba(255,140,230,0.6) !important; box-shadow: 0 0 24px rgba(255,79,216,0.30), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
+                      {% endif %}
+                # This Echo's screen: slide to change brightness
+                - &echo_screen
+                  type: tile
+                  entity: light.home_display_1_screen
+                  name: Echo screen
+                  icon: mdi:tablet-dashboard
+                  color: purple
+                  tap_action: *info
+                  icon_tap_action: *info
+                  hold_action: *info
+                  features: [{type: light-brightness}]
+                  features_position: bottom
+
+            - type: heading
+              heading: Bedrooms
+              heading_style: title
+              icon: mdi:bed-outline
+            - type: grid
+              columns: 4
+              square: false
+              cards:
+                - {<<: *light, entity: light.unnamed_ks240_dimmer_switch, name: Will’s light}
+                - {<<: *fan, entity: fan.unnamed_ks240_ceiling_fan, name: Will’s fan}
+                - {<<: *light, entity: light.unnamed_ks240_dimmer_switch_2, name: Annie’s light}
+                - {<<: *fan, entity: fan.unnamed_ks240_ceiling_fan_2, name: Annie’s fan}
+                - {<<: *light, entity: light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room, name: Cale & Jackie’s light}
+                - {<<: *fan, entity: fan.unnamed_ks240_ceiling_fan_jackie_and_cale_room, name: Cale & Jackie’s fan}
+                - {<<: *light, entity: light.attic_attic_main_lights, name: Attic main, icon: mdi:home-roof}
+                - {<<: *light, entity: light.attic_bedroom_attic_bedroom_closet_light, name: Attic closet, icon: mdi:wardrobe-outline}
+
+            - type: heading
+              heading: Game Room & Baths
+              heading_style: title
+              icon: mdi:controller
+            - type: grid
+              columns: 4
+              square: false
+              cards:
+                - {<<: *switch, entity: switch.game_room_game_room_main_lights, name: Game room, icon: mdi:controller}
+                - {<<: *light, entity: light.upstairs_bathroom_upstairs_bathroom_main_lights_2, name: Upstairs bath main, icon: mdi:shower-head}
+                - {<<: *switch, entity: switch.bathroom_bathroom_upstairs_bathroom_vanity_lights, name: Upstairs vanity, icon: mdi:mirror}
+                - {<<: *switch, entity: switch.downstairs_bathroom_downstairs_bathroom_vanity_lights, name: Downstairs vanity, icon: mdi:mirror}
+
+            - type: heading
+              heading: Stairs, Halls & Outside
+              heading_style: title
+              icon: mdi:stairs
+            - type: grid
+              columns: 4
+              square: false
+              cards:
+                - {<<: *switch, entity: switch.stairs_stairs_main_lights, name: Stairs, icon: mdi:stairs}
+                - {<<: *switch, entity: switch.upstairs_hallway_upstairs_hallway_main_lights, name: Upstairs hall, icon: mdi:wall-sconce}
+                - {<<: *switch, entity: switch.basement_stairs_basement_stairs_main_lights, name: Basement stairs, icon: mdi:stairs-down}
+                - {<<: *switch, entity: switch.front_door_front_door_sconces, name: Front sconces, icon: mdi:outdoor-lamp}
+                - {<<: *switch, entity: switch.back_entry_back_entry_spot_lights, name: Back spotlights, icon: mdi:light-flood-down}
+
+  # ═══════════════════════════════ MEDIA ═══════════════════════════════
+  - title: Media
+    path: media
+    icon: mdi:play-circle-outline
+    type: panel
+    background: *background
+    cards:
+      - type: custom:mod-card
+        card_mod: *panel_style
+        card:
+          type: vertical-stack
+          cards:
+            - type: horizontal-stack
+              cards:
+                - type: custom:mushroom-title-card
+                  title: Media
+                  subtitle: This Echo, the speakers and the TVs
+                - *nav
+
+            - type: heading
+              heading: Music
+              heading_style: title
+              icon: mdi:music-circle-outline
+            - type: grid
+              columns: 4
+              square: false
+              cards:
+                - &music_player
+                  type: custom:mushroom-media-player-card
+                  entity: media_player.home_display_1
+                  name: This Echo
+                  icon: mdi:tablet-dashboard
+                  layout: vertical
+                  use_media_info: true
+                  show_volume_level: true
+                  media_controls: [previous, play_pause_stop, next]
+                  volume_controls: [volume_mute, volume_set, volume_buttons]
+                  collapsible_controls: false
+                  tap_action: {action: more-info}
+                  card_mod: *media_glow
+                - {<<: *music_player, entity: media_player.living_room_living_room_2, name: Living Room, icon: mdi:speaker}
+                - {<<: *music_player, entity: media_player.wills_room_wills_roku, name: Will’s Room, icon: mdi:speaker}
+                - {<<: *music_player, entity: media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom, name: Cale & Jackie’s Room, icon: mdi:speaker}
+
+            - type: heading
+              heading: TVs
+              heading_style: title
+              icon: mdi:television
+            - type: grid
+              columns: 2
+              square: false
+              cards:
+                - {<<: *tv, collapsible_controls: false}
+                - {<<: *tv, entity: media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom_2, name: Bedroom TV, collapsible_controls: false}
+
+  # ═══════════════════════════════ MORE ═══════════════════════════════
+  - title: More
+    path: more
+    icon: mdi:dots-horizontal-circle-outline
+    type: panel
+    background: *background
+    cards:
+      - type: custom:mod-card
+        card_mod: *panel_style
+        card:
+          type: vertical-stack
+          cards:
+            - type: horizontal-stack
+              cards:
+                - type: custom:mushroom-title-card
+                  title: More
+                  subtitle: Home status, this Echo, and what’s on
+                - *nav
+
+            - type: grid
+              columns: 2
+              square: false
+              cards:
+
+                # Left: home status, updates, assistant
+                - type: vertical-stack
+                  cards:
+                    - type: heading
+                      heading: Home status
+                      heading_style: title
+                      icon: mdi:shield-home-outline
+                    - type: grid
+                      columns: 3
+                      square: false
+                      cards:
+                        - {type: tile, entity: binary_sensor.eero_wan_status, name: Internet, icon: mdi:wifi, color: blue}
+                        - {type: tile, entity: sensor.iphone_162_battery_level, name: iPhone battery, color: green}
+                        - {type: tile, entity: sensor.backup_last_successful_automatic_backup, name: Last backup, icon: mdi:cloud-check-outline, color: cyan}
+                        - {type: tile, entity: person.calewagstaff, name: Cale}
+                        - {type: tile, entity: person.gracie, name: Gracie}
+                        - {type: tile, entity: person.annie, name: Annie}
+                    - type: heading
+                      heading: Updates
+                      heading_style: title
+                      icon: mdi:arrow-up-circle-outline
+                    - type: grid
+                      columns: 3
+                      square: false
+                      cards:
+                        - {type: tile, entity: update.home_assistant_core_update, name: HA Core, tap_action: *info}
+                        - {type: tile, entity: update.home_assistant_operating_system_update, name: HA OS, tap_action: *info}
+                        - {type: tile, entity: update.home_display_1_update, name: Echo app, tap_action: *info}
+                    - type: heading
+                      heading: Assistant
+                      heading_style: title
+                      icon: mdi:microphone-outline
+                    - type: grid
+                      columns: 2
+                      square: false
+                      cards:
+                        - {<<: *talk, layout: horizontal}
+                        - {<<: *action, primary: Type, icon: mdi:chat-outline, icon_color: blue, layout: horizontal, tap_action: {action: assist, pipeline_id: preferred, start_listening: false}}
+
+                # Right: this Echo, On now, offline
+                - type: vertical-stack
+                  cards:
+                    - type: heading
+                      heading: This Echo
+                      heading_style: title
+                      icon: mdi:tablet-dashboard
+                    - type: grid
+                      columns: 2
+                      square: false
+                      cards:
+                        - *echo_screen
+                        - {type: tile, entity: switch.home_display_1_vs_mute, name: Mute mic, icon: mdi:microphone-off, color: red, tap_action: *toggle, icon_tap_action: *toggle, hold_action: *info}
+                        - {<<: *action, primary: Screensaver, icon: mdi:sleep, icon_color: purple, layout: horizontal, tap_action: {action: perform-action, perform_action: switch.turn_on, target: {entity_id: switch.home_display_1_screensaver_active}}}
+                        - {type: tile, entity: switch.home_display_1_intercom_do_not_disturb, name: Intercom quiet, icon: mdi:bell-off-outline, color: purple, tap_action: *toggle, icon_tap_action: *toggle, hold_action: *info}
+                        - {<<: *action, primary: Reload screen, icon: mdi:refresh, icon_color: blue, layout: horizontal, tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.home_display_1_reload_page}}}
+
+                    # On now: only shows what's on, hides itself when nothing is
+                    - type: entity-filter
+                      show_empty: false
+                      state_filter: ["on", "playing", "paused"]
+                      card:
+                        type: entities
+                        title: On now
+                        state_color: true
+                        card_mod: &list_style
+                          style: |
+                            .card-header { font-size: 18px; font-weight: 700; padding: 14px 16px 2px; }
+                      entities: &everything
+                        - {entity: light.kitchen_kitchen_main_lights_1, name: Kitchen main}
+                        - {entity: light.kitchen_kitchen_main_lights_2, name: Kitchen lights 2}
+                        - {entity: switch.kitchen_kitchen_sink_light_2, name: Kitchen sink}
+                        - {entity: light.dining_room_dining_room_main_lights, name: Dining room}
+                        - {entity: light.unnamed_ks240_lights_living_room, name: Living room light}
+                        - {entity: fan.unnamed_ks240_ceiling_fan_living_room, name: Living room fan}
+                        - {entity: media_player.living_room_living_room, name: Living room TV}
+                        - {entity: media_player.home_display_1, name: Echo music}
+                        - {entity: light.unnamed_ks240_dimmer_switch, name: Will’s light}
+                        - {entity: fan.unnamed_ks240_ceiling_fan, name: Will’s fan}
+                        - {entity: light.unnamed_ks240_dimmer_switch_2, name: Annie’s light}
+                        - {entity: fan.unnamed_ks240_ceiling_fan_2, name: Annie’s fan}
+                        - {entity: light.unnamed_ks240_dimmer_switch_light_jackie_and_cale_room, name: Cale & Jackie’s light}
+                        - {entity: fan.unnamed_ks240_ceiling_fan_jackie_and_cale_room, name: Cale & Jackie’s fan}
+                        - {entity: media_player.jackie_and_cales_bedroom_2_jackie_and_cales_bedroom_2, name: Bedroom TV}
+                        - {entity: switch.game_room_game_room_main_lights, name: Game room}
+                        - {entity: switch.stairs_stairs_main_lights, name: Stairs}
+                        - {entity: switch.upstairs_hallway_upstairs_hallway_main_lights, name: Upstairs hall}
+                        - {entity: switch.front_door_front_door_sconces, name: Front door sconces}
+                        - {entity: switch.back_entry_back_entry_spot_lights, name: Back entry spotlights}
+                        - {entity: switch.basement_stairs_basement_stairs_main_lights, name: Basement stairs}
+                        - {entity: switch.downstairs_bathroom_downstairs_bathroom_vanity_lights, name: Downstairs vanity}
+                        - {entity: light.upstairs_bathroom_upstairs_bathroom_main_lights_2, name: Upstairs bath main}
+                        - {entity: switch.bathroom_bathroom_upstairs_bathroom_vanity_lights, name: Upstairs vanity}
+                        - {entity: light.attic_attic_main_lights, name: Attic main}
+                        - {entity: light.attic_bedroom_attic_bedroom_closet_light, name: Attic closet}
+
+                    # Only appears when something has dropped off the network
+                    - type: entity-filter
+                      show_empty: false
+                      state_filter: ["unavailable"]
+                      card:
+                        type: entities
+                        title: Offline devices
+                        card_mod: *list_style
+                      entities: *everything
